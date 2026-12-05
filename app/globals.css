@@ -1,26 +1,92 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "./tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Surfaces */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+
+  /* Text */
+  --color-text-hi: var(--text-hi);
+  --color-text-mid: var(--text-mid);
+  --color-text-lo: var(--text-lo);
+  --color-text-inv: var(--text-inv);
+
+  /* Borders */
+  --color-border-hair: var(--border-hair);
+  --color-border-soft: var(--border-soft);
+  --color-border-strong: var(--border-strong);
+
+  /* Brand rose scale */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+
+  /* Signal aliases (so existing components keep working) */
+  --color-signal-100: var(--signal-100);
+  --color-signal-300: var(--signal-300);
+  --color-signal-500: var(--signal-500);
+  --color-signal-600: var(--signal-600);
+  --color-signal-700: var(--signal-700);
+
+  /* Semantic */
+  --color-long-500: var(--long-500);
+  --color-long-600: var(--long-600);
+  --color-short-500: var(--short-500);
+  --color-short-600: var(--short-600);
+  --color-warn-500: var(--warn-500);
+  --color-warn-600: var(--warn-600);
+  --color-info-500: var(--info-500);
+
+  /* Brand gold */
+  --color-brand-gold-300: var(--brand-gold-300);
+  --color-brand-gold-500: var(--brand-gold-500);
+  --color-brand-gold-600: var(--brand-gold-600);
+  --color-brand-gold-700: var(--brand-gold-700);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@utility duration-fast {
+  transition-duration: var(--dur-fast);
+}
+@utility duration-base {
+  transition-duration: var(--dur-base);
+}
+@utility duration-slow {
+  transition-duration: var(--dur-slow);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Wallet adapter — align to Fonidara */
+.wallet-adapter-modal-wrapper {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-lg) !important;
+}
+.wallet-adapter-modal-title {
+  font-family: var(--font-display) !important;
+  color: var(--text-hi) !important;
+  font-size: var(--fs-lg) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  background: var(--surface-2) !important;
+  color: var(--text-hi) !important;
+  font-family: var(--font-body) !important;
+  border: 1px solid var(--border-hair);
+  border-radius: var(--r-md) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background: var(--surface-3) !important;
+}
+.wallet-adapter-button-trigger {
+  background: var(--signal-500) !important;
+  color: var(--text-inv) !important;
+  font-family: var(--font-body) !important;
 }
