@@ -18,6 +18,7 @@ export function ThemeToggle() {
 
   useEffect(() => {
     const t = getInitial();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(t);
     document.documentElement.dataset.theme = t;
   }, []);

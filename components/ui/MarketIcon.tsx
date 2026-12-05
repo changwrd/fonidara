@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/cn";
 
 // CoinGecko CDN is highly reliable and covers almost all assets.

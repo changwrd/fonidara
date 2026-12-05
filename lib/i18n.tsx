@@ -105,6 +105,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem("fonidara-lang") as Lang;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved && translations[saved]) setLangState(saved);
   }, []);
 

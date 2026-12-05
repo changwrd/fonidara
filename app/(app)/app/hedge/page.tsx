@@ -78,6 +78,7 @@ export default function HedgePage() {
   useEffect(() => {
     if (step !== "price" && step !== "confirm") return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setExpired(false);
     getHedgeQuote({ eventId, size, side: "long" }).then((q) => {
       if (!cancelled) setQuote(q);

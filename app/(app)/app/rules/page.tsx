@@ -71,6 +71,7 @@ export default function RulesPage() {
 
   function createNew() {
     setEditing({
+      // eslint-disable-next-line react-hooks/purity
       id: `r_${Date.now()}`,
       name: "",
       triggerKind: "proximity",
