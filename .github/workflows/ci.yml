@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build Next.js app
+        run: npm run build
+        env:
+          # Next.js requires these to be present at build time, even if they are dummy values
+          NEXT_PUBLIC_SOLANA_RPC: "https://api.mainnet-beta.solana.com"
+          NEXT_PUBLIC_USE_LIVE_DATA: "false"
+          NEXT_PUBLIC_API_BASE: "https://api.fonidara.com/v1"
