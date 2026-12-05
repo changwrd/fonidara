@@ -70,9 +70,9 @@ export default function RulesPage() {
   const [editing, setEditing] = useState<RuleDraft | null>(null);
 
   function createNew() {
+    // eslint-disable-next-line react-hooks/purity
     setEditing({
-      // eslint-disable-next-line react-hooks/purity
-      id: `r_${Date.now()}`,
+      id: `r_${crypto.randomUUID().slice(0, 8)}`,
       name: "",
       triggerKind: "proximity",
       triggerValue: 2,
@@ -104,7 +104,7 @@ export default function RulesPage() {
   function duplicate(r: RuleDraft) {
     setEditing({
       ...r,
-      id: `r_${Date.now()}`,
+      id: `r_copy_${crypto.randomUUID().slice(0, 8)}`,
       name: `${r.name} (copy)`,
       armed: false,
       triggerCount: 0,
