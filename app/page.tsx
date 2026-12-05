@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Panel, PanelHeader } from "@/components/ui/Panel";
 import { DataValue } from "@/components/ui/DataValue";
-import { Stat } from "@/components/ui/Stat";
 import { EventChip } from "@/components/ui/EventChip";
 import { Convergence } from "@/components/ui/Convergence";
 import { Wordmark } from "@/components/brand/Wordmark";

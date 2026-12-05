@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { DataValue } from "@/components/ui/DataValue";
 
 const OVERALL = { status: "operational", since: "Nov 18, 2026" };
 

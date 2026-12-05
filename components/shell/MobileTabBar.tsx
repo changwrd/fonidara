@@ -43,7 +43,7 @@ export function MobileTabBar({ className }: { className?: string }) {
   );
 }
 
-function TabIcon({ name, active }: { name: string; active: boolean }) {
+function TabIcon({ name }: { name: string; active?: boolean }) {
   const common = {
     width: 20,
     height: 20,

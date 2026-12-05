@@ -70,7 +70,7 @@ export function KeysTable() {
       {revealed?.secret && (
         <div className="mb-4 p-4 rounded-md border border-warn-500/40 bg-warn-500/5">
           <div className="text-2xs uppercase tracking-wide text-warn-500 mb-2">
-            Copy this key now — it won't be shown again
+            Copy this key now — it won&apos;t be shown again
           </div>
           <div className="flex items-center gap-2">
             <code className="flex-1 text-xs font-data text-text-hi break-all bg-surface-2 rounded px-2 py-1.5">

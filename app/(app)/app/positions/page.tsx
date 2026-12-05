@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Panel, PanelHeader } from "@/components/ui/Panel";
+import { Panel } from "@/components/ui/Panel";
 import { Stat } from "@/components/ui/Stat";
 import { PositionsTable } from "@/components/positions/PositionsTable";
 import {
