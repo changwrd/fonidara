@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     try {
       const user = driftClient.getUser();
       driftPositions = user.getActivePerpPositions();
-    } catch (e: unknown) {
+    } catch {
       console.log(
         `No Drift account found for ${walletAddress}. Assuming 0 positions.`,
       );

@@ -6,6 +6,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { cn } from "@/lib/cn";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { useState } from "react";
 
 const nav = [
   { href: "/app", label: "Dashboard", icon: "grid" },
@@ -242,10 +243,11 @@ function NavIcon({ name, active }: { name: string; active: boolean }) {
 function WalletPill() {
   const { publicKey, connected, connecting, disconnect } = useWallet();
   const { setVisible } = useWalletModal();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (connecting) {
     return (
-      <div className="flex items-center gap-2 px-2.5 h-9 w-full rounded-md border border-border-soft bg-surface">
+      <div className="flex items-center gap-2 px-2.5 h-9 w-full rounded-md border border-border-soft bg-surface-2">
         <span className="h-1.5 w-1.5 rounded-full bg-warn-500 animate-pulse" />
         <span className="text-xs text-text-lo">Connecting…</span>
       </div>
@@ -264,16 +266,49 @@ function WalletPill() {
   }
 
   const addr = publicKey.toBase58();
+
   return (
-    <button
-      onClick={disconnect}
-      title="Disconnect"
-      className="flex items-center gap-2 px-2.5 h-9 w-full rounded-md border border-border-soft bg-surface text-sm hover:bg-surface-2 transition-colors duration-fast"
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-long-500" />
-      <span className="font-data text-xs text-text-mid truncate">
-        {addr.slice(0, 4)}…{addr.slice(-4)}
-      </span>
-    </button>
+    <>
+      <button
+        onClick={() => setConfirmOpen(true)}
+        className="flex items-center gap-2 px-2.5 h-9 w-full rounded-md border border-border-soft bg-surface-2 text-sm hover:bg-surface-3 transition-colors duration-fast"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-long-500" />
+        <span className="font-data text-xs text-text-mid truncate">
+          {addr.slice(0, 4)}…{addr.slice(-4)}
+        </span>
+      </button>
+
+      {confirmOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+          <div className="bg-surface border border-border-soft p-6 rounded-xl shadow-2 max-w-sm w-full">
+            <h3 className="font-display text-lg text-text-hi mb-2">
+              Disconnect Wallet?
+            </h3>
+            <p className="text-sm text-text-mid mb-6">
+              You will need to reconnect to view your live positions and execute
+              hedges.
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                onClick={() => setConfirmOpen(false)}
+                className="h-9 px-4 rounded-md text-sm text-text-mid hover:text-text-hi hover:bg-surface-2 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  disconnect();
+                  setConfirmOpen(false);
+                }}
+                className="h-9 px-4 rounded-md text-sm font-medium bg-short-500 text-white hover:bg-short-600 transition-colors"
+              >
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

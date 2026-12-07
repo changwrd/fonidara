@@ -91,3 +91,31 @@ export async function getExposureSummary(
     };
   }
 }
+
+interface EventRow {
+  id: string;
+  label: string;
+  when_text: string;
+  kind: string;
+  exposure: string;
+}
+
+export async function getUpcomingEvents(): Promise<
+  import("./types").UpcomingEvent[]
+> {
+  try {
+    const res = (await query(
+      "SELECT * FROM events ORDER BY label ASC",
+    )) as EventRow[];
+    return res.map((row) => ({
+      id: row.id,
+      label: row.label,
+      when: row.when_text,
+      kind: row.kind as "cpi" | "fed" | "etf" | "custom",
+      exposure: parseFloat(row.exposure),
+    }));
+  } catch (e) {
+    console.error("Failed to fetch events", e);
+    return [];
+  }
+}

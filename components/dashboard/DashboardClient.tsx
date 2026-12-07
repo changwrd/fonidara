@@ -13,6 +13,8 @@ import { MarketContext } from "./MarketContext";
 import { Countdown } from "./Countdown";
 import type { ExposureSummary, Position, UpcomingEvent } from "@/lib/types";
 import { MarketIcon } from "../ui/MarketIcon";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useToast } from "../ui/Toast";
 
 type Range = "1H" | "24H" | "7D" | "30D";
 
@@ -32,7 +34,9 @@ export function DashboardClient({
   events: UpcomingEvent[];
   nextEventInMs: number;
 }) {
+  const { toast } = useToast();
   const { publicKey, connected } = useWallet();
+  const { setVisible } = useWalletModal();
   const [exposure, setExposure] = useState<ExposureSummary>(initialExposure);
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -44,6 +48,10 @@ export function DashboardClient({
 
   const address = publicKey?.toBase58() ?? null;
 
+  const [activeWallet, setActiveWallet] = useState<string>(
+    "DemoWallet111111111111111111111111111111111",
+  );
+  const [userChoseDemo, setUserChoseDemo] = useState(true);
   const syncAndLoad = useCallback(async (wallet: string) => {
     // 1. Sync: reads Drift, writes to DB
     setSyncing(true);
@@ -64,31 +72,55 @@ export function DashboardClient({
     setExposure(data);
   }, []);
 
+  // Auto-switch to live wallet when connected, unless they explicitly clicked "Demo Data"
   useEffect(() => {
-    if (!connected || !publicKey) {
+    if (connected && publicKey && !userChoseDemo) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setExposure(initialExposure);
-      return;
+      setActiveWallet(publicKey.toBase58());
     }
-
-    // ... rest of your loadData function
-
+  }, [connected, publicKey, userChoseDemo]);
+  useEffect(() => {
     let cancelled = false;
     (async () => {
       setLoading(true);
       try {
-        await syncAndLoad(address!);
+        // 1. If it's a real wallet, sync it first
+        if (activeWallet !== "DemoWallet111111111111111111111111111111111") {
+          const syncRes = await fetch("/api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ walletAddress: activeWallet }),
+          });
+          if (!syncRes.ok) throw new Error("Sync failed");
+        }
+
+        // 2. Fetch the updated data from DB
+        const res = await fetch(`/api/exposure?wallet=${activeWallet}`);
+        if (!res.ok) throw new Error("Fetch failed");
+
+        const data = await res.json();
+        if (!cancelled) setExposure(data);
+
+        // 3. Show success toast only if we synced a live wallet
+        if (
+          activeWallet !== "DemoWallet111111111111111111111111111111111" &&
+          !cancelled
+        ) {
+          toast("Positions synced successfully", "success");
+        }
       } catch (err) {
-        if (!cancelled) console.error("Failed to load live data:", err);
+        if (!cancelled) {
+          console.error("Failed to load live data:", err);
+          toast("Failed to load live data. Please try again.", "error");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
-
     return () => {
       cancelled = true;
     };
-  }, [connected, address, initialExposure, syncAndLoad]);
+  }, [activeWallet, toast]);
 
   // Hooks must stay above any early return
   const venues = useMemo(
@@ -116,17 +148,6 @@ export function DashboardClient({
     }
   }
 
-  if (!connected) {
-    return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <EmptyState
-          title="Connect your wallet"
-          body="Connect a Solana wallet to see your live Drift positions and event exposure."
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
       {syncing && (
@@ -144,16 +165,45 @@ export function DashboardClient({
               loading ? "Loading..." : "Live from Drift · refreshed just now"
             }
             action={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={refresh}
-                loading={refreshing}
-              >
-                Refresh
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    if (activeWallet.startsWith("Demo")) {
+                      // Currently in Demo, switch to Live
+                      if (publicKey) {
+                        setUserChoseDemo(false);
+                        setActiveWallet(publicKey.toBase58());
+                      } else {
+                        setVisible(true);
+                        setUserChoseDemo(false);
+                      }
+                    } else {
+                      // Currently in Live, switch to Demo
+                      setUserChoseDemo(true);
+                      setActiveWallet(
+                        "DemoWallet111111111111111111111111111111111",
+                      );
+                    }
+                  }}
+                >
+                  {activeWallet.startsWith("Demo")
+                    ? "Switch to Live"
+                    : "Switch to Demo"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={refresh}
+                  loading={refreshing}
+                >
+                  Refresh
+                </Button>
+              </div>
             }
           />
+
           {loading ? (
             <SkeletonPanelRows rows={4} />
           ) : (

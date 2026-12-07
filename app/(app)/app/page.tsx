@@ -1,10 +1,12 @@
+import { Suspense } from "react";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
-import { getUpcomingEvents } from "@/lib/data";
+import { getUpcomingEvents } from "@/lib/server-data";
 
-export default async function DashboardPage() {
+// This is a separate component that fetches the data.
+// It gets wrapped in Suspense below.
+async function DashboardData() {
   const events = await getUpcomingEvents();
 
-  // We pass an empty initial state. The client will fetch its own data based on the wallet.
   const initialExposure = {
     notional: 0,
     atRisk: 0,
@@ -22,5 +24,24 @@ export default async function DashboardPage() {
       events={events}
       nextEventInMs={nextEventInMs}
     />
+  );
+}
+
+// This is the page itself. It renders instantly and streams in the data.
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-5 animate-pulse">
+          <div className="h-[200px] bg-surface-2 rounded-lg border border-border-hair" />
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <div className="h-[400px] bg-surface-2 rounded-lg border border-border-hair xl:col-span-2" />
+            <div className="h-[400px] bg-surface-2 rounded-lg border border-border-hair" />
+          </div>
+        </div>
+      }
+    >
+      <DashboardData />
+    </Suspense>
   );
 }

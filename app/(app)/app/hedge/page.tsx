@@ -9,8 +9,7 @@ import { Stat } from "@/components/ui/Stat";
 import { SkeletonPanelRows } from "@/components/ui/Skeleton";
 import { QuoteExpiry } from "@/components/hedge/QuoteExpiry";
 import { ExposureBars } from "@/components/hedge/ExposureBars";
-import { getHedgeQuote } from "@/lib/data";
-import type { HedgeQuote } from "@/lib/types";
+import type { HedgeQuote, HedgeRequest } from "@/lib/types";
 
 type Step = "select" | "price" | "confirm";
 
@@ -60,6 +59,21 @@ const VENUES = [
     recommended: false,
   },
 ];
+
+async function getHedgeQuote(req: HedgeRequest): Promise<HedgeQuote> {
+  const baseCost = req.size * 0.004 + 12;
+  return {
+    id: `q_${req.eventId}_${req.size}`,
+    venue: "pm-AMM",
+    market: "CPI > 3.2%",
+    side: req.side,
+    size: req.size,
+    cost: Math.round(baseCost * 100) / 100,
+    maxLoss: Math.round(req.size * 0.034 * 100) / 100,
+    payout: Math.round(req.size * 0.92 * 100) / 100,
+    expiresAt: new Date(Date.now() + 30_000).toISOString(),
+  };
+}
 
 export default function HedgePage() {
   const [step, setStep] = useState<Step>("select");
@@ -176,7 +190,9 @@ export default function HedgePage() {
           <Panel>
             <PanelHeader
               title={event.label}
-              meta={`${event.countdown} · your exposure ${event.exposure < 0 ? "short" : "long"}`}
+              meta={`${event.countdown} · your exposure ${
+                event.exposure < 0 ? "short" : "long"
+              }`}
               action={
                 <button
                   onClick={reset}
@@ -465,8 +481,8 @@ function StepBar({
                   active
                     ? "border-signal-500 bg-signal-500 text-text-inv"
                     : done
-                      ? "border-signal-500 text-signal-600"
-                      : "border-border-soft text-text-lo"
+                    ? "border-signal-500 text-signal-600"
+                    : "border-border-soft text-text-lo"
                 }`}
               >
                 {done ? "✓" : i + 1}
@@ -476,8 +492,8 @@ function StepBar({
                   active
                     ? "text-text-hi"
                     : reachable
-                      ? "text-text-mid hover:text-text-hi"
-                      : "text-text-lo"
+                    ? "text-text-mid hover:text-text-hi"
+                    : "text-text-lo"
                 }`}
               >
                 {s.label}

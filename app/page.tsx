@@ -8,7 +8,6 @@ import { EventChip } from "@/components/ui/EventChip";
 import { Convergence } from "@/components/ui/Convergence";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { Lang, useI18n } from "@/lib/i18n";
 
 export default function LandingPage() {
   return (
@@ -21,6 +20,7 @@ export default function LandingPage() {
         <Solution />
         <HowItWorks />
         <Comparison />
+        <TheOneMoment />
         <Calculator />
         <Venues />
         <WhySolana />
@@ -37,7 +37,7 @@ export default function LandingPage() {
 /* ---------------------------------------------------------------- header */
 
 function SiteHeader() {
-  const { lang, setLang, t } = useI18n();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <header className="h-[var(--nav-h)] sticky top-0 z-nav bg-bg/85 backdrop-blur border-b border-border-hair">
@@ -49,58 +49,121 @@ function SiteHeader() {
             href="#problem"
             className="hover:text-text-hi transition-colors duration-fast"
           >
-            {t("nav_problem")}
+            Problem
           </a>
           <a
             href="#solution"
             className="hover:text-text-hi transition-colors duration-fast"
           >
-            {t("nav_solution")}
+            Solution
           </a>
           <a
             href="#how"
             className="hover:text-text-hi transition-colors duration-fast"
           >
-            {t("nav_how")}
+            How it works
           </a>
           <a
             href="#compare"
             className="hover:text-text-hi transition-colors duration-fast"
           >
-            {t("nav_why")}
+            Why Fonidara
           </a>
           <a
             href="#calculator"
             className="hover:text-text-hi transition-colors duration-fast"
           >
-            {t("nav_pricing")}
+            Pricing
           </a>
           <a
             href="#security"
             className="hover:text-text-hi transition-colors duration-fast"
           >
-            {t("nav_security")}
+            Security
           </a>
         </nav>
 
-        <div className="flex items-center gap-4 shrink-0">
-          <select
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
-            className="h-9 px-2 bg-transparent text-xs text-text-mid border border-border-soft rounded-md outline-none cursor-pointer hover:text-text-hi transition-colors duration-fast uppercase font-data"
-          >
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-            <option value="zh">中文</option>
-            <option value="fr">FR</option>
-            <option value="ar">AR</option>
-          </select>
+        <div className="flex items-center gap-3 shrink-0">
           <ThemeToggle />
           <ButtonLink href="/app" size="md" className="hidden sm:inline-flex">
-            {t("launch")}
+            Launch app
           </ButtonLink>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            className="lg:hidden h-8 w-8 flex items-center justify-center text-text-mid hover:text-text-hi"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M2 4h12M2 8h12M2 12h12"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
         </div>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden absolute top-[var(--nav-h)] left-0 right-0 bg-bg border-b border-border-hair p-5 space-y-4 shadow-2 z-50 flex flex-col">
+          <a
+            href="#problem"
+            className="text-base font-medium text-text-hi"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Problem
+          </a>
+          <a
+            href="#solution"
+            className="text-base font-medium text-text-hi"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Solution
+          </a>
+          <a
+            href="#how"
+            className="text-base font-medium text-text-hi"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            How it works
+          </a>
+          <a
+            href="#compare"
+            className="text-base font-medium text-text-hi"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Why Fonidara
+          </a>
+          <a
+            href="#calculator"
+            className="text-base font-medium text-text-hi"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Pricing
+          </a>
+          <a
+            href="#security"
+            className="text-base font-medium text-text-hi"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Security
+          </a>
+
+          <div className="pt-4 border-t border-border-hair">
+            <ButtonLink
+              href="/app"
+              size="md"
+              className="w-full text-center"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Launch app
+            </ButtonLink>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
@@ -108,22 +171,23 @@ function SiteHeader() {
 /* ------------------------------------------------------------------ hero */
 
 function Hero() {
-  const { t } = useI18n();
   return (
     <section className="px-5 md:px-7 max-w-[var(--content-max)] mx-auto pt-24 pb-16 flex flex-col items-center text-center">
       <div className="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-signal-500/30 text-xs font-medium uppercase tracking-wide text-signal-600 mb-8 bg-signal-500/10">
         <span className="h-1.5 w-1.5 rounded-full bg-signal-500 animate-pulse" />
-        {t("hero_badge")}
+        Live on Solana mainnet
       </div>
 
       <h1 className="font-display text-5xl md:text-7xl tracking-[-0.04em] leading-[1.05] mb-6 max-w-[20ch]">
-        {t("hero_title_1")}
+        Perps gave traders leverage.
         <br />
-        <span className="text-signal-500">Fonidara</span> {t("hero_title_2")}
+        <span className="text-signal-500">Fonidara</span> gives them protection.
       </h1>
 
       <p className="text-lg md:text-xl text-text-mid max-w-[62ch] mb-10 leading-relaxed">
-        {t("hero_sub")}
+        Read your exposure across perp and prediction venues, price the hedge
+        for the next event, and execute it atomically — one click, with cost and
+        max loss shown first.
       </p>
 
       <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
@@ -132,7 +196,7 @@ function Hero() {
           size="lg"
           className="w-full sm:w-auto h-12 px-8 text-base"
         >
-          {t("hero_btn_1")}
+          Launch app
         </ButtonLink>
         <ButtonLink
           href="/docs"
@@ -140,13 +204,14 @@ function Hero() {
           size="lg"
           className="w-full sm:w-auto h-12 px-8 text-base"
         >
-          {t("hero_btn_2")}
+          Read the docs
         </ButtonLink>
       </div>
 
-      <p className="text-sm text-text-lo mb-16">{t("hero_foot")}</p>
+      <p className="text-sm text-text-lo mb-16">
+        Non-custodial · Mainnet-live · Wallet-signed execution
+      </p>
 
-      {/* Massive Dashboard Preview placed below the text */}
       <div className="w-full max-w-5xl mx-auto">
         <HeroPreview />
       </div>
@@ -533,6 +598,51 @@ function Comparison() {
   );
 }
 
+function TheOneMoment() {
+  return (
+    <section className="px-5 md:px-7 max-w-[var(--content-max)] mx-auto py-24 border-t border-border-hair">
+      <div className="max-w-[80ch] mx-auto">
+        <h2 className="font-display text-4xl tracking-tight mb-6">
+          The 3:00 AM problem.
+        </h2>
+        <p className="text-lg text-text-mid mb-12 leading-relaxed">
+          It&apos;s Friday night. CPI prints hotter than expected. The Drift
+          order book thins out. Your 10x long is facing a liquidation cascade.
+          You are asleep.
+        </p>
+
+        <div className="space-y-0 relative border-l border-border-soft ml-4">
+          <div className="relative pl-8 pb-10">
+            <div className="absolute left-[-5px] top-1.5 h-2.5 w-2.5 rounded-full bg-short-500 ring-4 ring-bg" />
+            <div className="text-sm font-data text-short-500 mb-1">
+              03:10 AM
+            </div>
+            <div className="text-lg text-text-hi font-medium">Oracle Wick</div>
+            <p className="text-base text-text-mid mt-1">
+              The mark price spikes. Your position is liquidated. Margin lost.
+            </p>
+          </div>
+
+          <div className="relative pl-8">
+            <div className="absolute left-[-5px] top-1.5 h-2.5 w-2.5 rounded-full bg-signal-500 ring-4 ring-bg" />
+            <div className="text-sm font-data text-signal-600 mb-1">
+              03:10 AM (With Fonidara)
+            </div>
+            <div className="text-lg text-text-hi font-medium">
+              Rule Executed
+            </div>
+            <p className="text-base text-text-mid mt-1">
+              Your pre-committed rule fires: It&apos; sHedge $12k if CPI {">"}{" "}
+              3.2%It&apos; s. The hedge is priced at $38. Max loss is capped.
+              The position is saved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------ calculator */
 
 function Calculator() {
@@ -637,7 +747,11 @@ function Venues() {
               <div className="text-sm text-text-lo">{v.type}</div>
             </div>
             <span
-              className={`text-xs font-medium uppercase tracking-wide px-2 py-1 rounded-full ${v.live ? "text-long-600 bg-long-500/10" : "text-text-lo bg-surface-2"}`}
+              className={`text-xs font-medium uppercase tracking-wide px-2 py-1 rounded-full ${
+                v.live
+                  ? "text-long-600 bg-long-500/10"
+                  : "text-text-lo bg-surface-2"
+              }`}
             >
               {v.live ? "Live" : "Soon"}
             </span>

@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { WalletProviders } from "@/components/wallet/WalletProvider";
 import { I18nProvider } from "@/lib/i18n";
+import { ToastProvider } from "@/components/ui/Toast";
 
 const display = Geist({
   variable: "--font-display",
@@ -53,9 +54,11 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem('fonidara-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`,
           }}
         />
-        <I18nProvider>
-          <WalletProviders>{children}</WalletProviders>
-        </I18nProvider>
+        <ToastProvider>
+          <I18nProvider>
+            <WalletProviders>{children}</WalletProviders>
+          </I18nProvider>
+        </ToastProvider>
       </body>
     </html>
   );
