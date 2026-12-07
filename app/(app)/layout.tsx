@@ -1,3 +1,4 @@
+export const instant = false;
 import { LeftRail } from "@/components/shell/LeftRail";
 import { TopBar } from "@/components/shell/TopBar";
 import { MobileTabBar } from "@/components/shell/MobileTabBar";
