@@ -52,7 +52,7 @@ Fonidara connects to your wallet, reads your positions across venues, and calcul
 
 4. Run the development server
    npm run dev
-   Open http://localhost:3000 in your browser.
+   Open http://localhost:3000 in your browser..
 
 Status (For Judges)
 The current deployment runs on a deterministic Demo Wallet for the position indexer to ensure a stable review experience. The frontend is fully wired to swap to a live indexer by flipping NEXT_PUBLIC_USE_LIVE_DATA=true. Wallet connection, light/dark mode, language selection, and transaction signatures are fully functional and live on Solana mainnet.
