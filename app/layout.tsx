@@ -1,6 +1,6 @@
+export const dynamic = "force-dynamic";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-
 import "./globals.css";
 import { WalletProviders } from "@/components/wallet/WalletProvider";
 import { I18nProvider } from "@/lib/i18n";
