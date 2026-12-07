@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { Panel, PanelHeader } from "@/components/ui/Panel";
 import { Stat } from "@/components/ui/Stat";
 import { DataValue } from "@/components/ui/DataValue";
 import { EventChip } from "@/components/ui/EventChip";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonPanelRows } from "@/components/ui/Skeleton";
 import { MarketContext } from "./MarketContext";
 import { Countdown } from "./Countdown";
 import type { ExposureSummary, Position, UpcomingEvent } from "@/lib/types";
@@ -22,19 +24,73 @@ const RANGE_POINTS: Record<Range, number[]> = {
 };
 
 export function DashboardClient({
-  exposure,
+  initialExposure,
   events,
   nextEventInMs,
 }: {
-  exposure: ExposureSummary;
+  initialExposure: ExposureSummary;
   events: UpcomingEvent[];
   nextEventInMs: number;
 }) {
+  const { publicKey, connected } = useWallet();
+  const [exposure, setExposure] = useState<ExposureSummary>(initialExposure);
+  const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
   const [range, setRange] = useState<Range>("24H");
   const [venue, setVenue] = useState<string>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
+  const address = publicKey?.toBase58() ?? null;
+
+  const syncAndLoad = useCallback(async (wallet: string) => {
+    // 1. Sync: reads Drift, writes to DB
+    setSyncing(true);
+    try {
+      await fetch("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ walletAddress: wallet }),
+      });
+    } finally {
+      setSyncing(false);
+    }
+
+    // 2. Read fresh data from our API
+    const res = await fetch(`/api/exposure?wallet=${wallet}`);
+    if (!res.ok) throw new Error(`Exposure request failed: ${res.status}`);
+    const data: ExposureSummary = await res.json();
+    setExposure(data);
+  }, []);
+
+  useEffect(() => {
+    if (!connected || !publicKey) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setExposure(initialExposure);
+      return;
+    }
+
+    // ... rest of your loadData function
+
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        await syncAndLoad(address!);
+      } catch (err) {
+        if (!cancelled) console.error("Failed to load live data:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [connected, address, initialExposure, syncAndLoad]);
+
+  // Hooks must stay above any early return
   const venues = useMemo(
     () => [
       "all",
@@ -49,19 +105,44 @@ export function DashboardClient({
   );
 
   async function refresh() {
+    if (!address) return;
     setRefreshing(true);
-    await new Promise((r) => setTimeout(r, 900));
-    setRefreshing(false);
+    try {
+      await syncAndLoad(address);
+    } catch (err) {
+      console.error("Refresh failed:", err);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  if (!connected) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <EmptyState
+          title="Connect your wallet"
+          body="Connect a Solana wallet to see your live Drift positions and event exposure."
+        />
+      </div>
+    );
   }
 
   return (
     <div className="space-y-5">
+      {syncing && (
+        <div className="bg-signal-500 text-white text-sm px-4 py-2 rounded-md animate-pulse">
+          Syncing positions from Drift protocol...
+        </div>
+      )}
+
       {/* ---------- top row ---------- */}
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
         <Panel className="xl:col-span-2">
           <PanelHeader
             title="Net event exposure"
-            meta="Across connected venues · refreshed 4s ago"
+            meta={
+              loading ? "Loading..." : "Live from Drift · refreshed just now"
+            }
             action={
               <Button
                 variant="ghost"
@@ -73,22 +154,26 @@ export function DashboardClient({
               </Button>
             }
           />
-          <div className="grid grid-cols-2 gap-5 mb-6">
-            <Stat
-              label="Total notional"
-              value={exposure.notional}
-              format="usd"
-            />
-            <Stat
-              label="At-risk to next event"
-              value={exposure.atRisk}
-              format="usd"
-              signed
-              tone="auto"
-            />
-            <Stat label="Open hedges" value={exposure.openHedges} />
-            <Stat label="Risk score" value={exposure.riskScore} tone="warn" />
-          </div>
+          {loading ? (
+            <SkeletonPanelRows rows={4} />
+          ) : (
+            <div className="grid grid-cols-2 gap-5 mb-6">
+              <Stat
+                label="Total notional"
+                value={exposure.notional}
+                format="usd"
+              />
+              <Stat
+                label="At-risk to next event"
+                value={exposure.atRisk}
+                format="usd"
+                signed
+                tone="auto"
+              />
+              <Stat label="Open hedges" value={exposure.openHedges} />
+              <Stat label="Risk score" value={exposure.riskScore} tone="warn" />
+            </div>
+          )}
           <ExposureChart
             points={RANGE_POINTS[range]}
             range={range}
@@ -176,7 +261,11 @@ export function DashboardClient({
               ))}
             </div>
           </div>
-          {rows.length === 0 ? (
+          {loading ? (
+            <div className="px-[var(--panel-pad)] pb-4">
+              <SkeletonPanelRows rows={4} />
+            </div>
+          ) : rows.length === 0 ? (
             <EmptyState
               title="No positions"
               body="No open positions on the selected venue."
@@ -289,6 +378,7 @@ export function DashboardClient({
           </Panel>
         </div>
       </section>
+
       <MarketContext />
 
       {/* ---------- bottom row: upcoming events ---------- */}
@@ -417,7 +507,9 @@ function PositionRow({
         </td>
         <td className="py-2.5">
           <span
-            className={`text-2xs uppercase tracking-wide ${p.side === "long" ? "text-long-500" : "text-short-500"}`}
+            className={`text-2xs uppercase tracking-wide ${
+              p.side === "long" ? "text-long-500" : "text-short-500"
+            }`}
           >
             {p.side}
           </span>

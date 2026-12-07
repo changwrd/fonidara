@@ -1,18 +1,24 @@
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
-import { getExposureSummary, getUpcomingEvents } from "@/lib/data";
+import { getUpcomingEvents } from "@/lib/data";
 
 export default async function DashboardPage() {
-  const [exposure, events] = await Promise.all([
-    getExposureSummary(),
-    getUpcomingEvents(),
-  ]);
+  const events = await getUpcomingEvents();
 
-  // Do not compute Date.now() on the server; pass a relative duration only
+  // We pass an empty initial state. The client will fetch its own data based on the wallet.
+  const initialExposure = {
+    notional: 0,
+    atRisk: 0,
+    openHedges: 0,
+    riskScore: 0,
+    nextEventExposure: 0,
+    positions: [],
+  };
+
   const nextEventInMs = 2 * 3_600_000 + 14 * 60_000;
 
   return (
     <DashboardClient
-      exposure={exposure}
+      initialExposure={initialExposure}
       events={events}
       nextEventInMs={nextEventInMs}
     />

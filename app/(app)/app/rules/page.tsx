@@ -70,7 +70,6 @@ export default function RulesPage() {
   const [editing, setEditing] = useState<RuleDraft | null>(null);
 
   function createNew() {
-    // eslint-disable-next-line react-hooks/purity
     setEditing({
       id: `r_${crypto.randomUUID().slice(0, 8)}`,
       name: "",
