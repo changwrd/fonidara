@@ -35,7 +35,7 @@ export function LeftRail({ className }: { className?: string }) {
           <Wordmark />
         </Link>
       </div>
-      <nav className="flex-1 py-4 px-3 space-y-1">
+      <nav className="flex-1 py-4 px-3 space-y-2">
         {nav.map((item) => {
           const active =
             pathname === item.href ||
@@ -45,10 +45,10 @@ export function LeftRail({ className }: { className?: string }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 h-9 px-3 rounded-md text-sm transition-colors duration-fast",
+                "flex items-center gap-3 h-11 px-3 rounded-md text-base transition-colors duration-fast",
                 active
                   ? "bg-surface-2 text-text-hi border border-border-soft"
-                  : "text-text-mid hover:text-text-hi hover:bg-surface",
+                  : "text-text-mid hover:text-text-hi hover:bg-surface-2",
               )}
             >
               <NavIcon name={item.icon} active={active} />
@@ -67,8 +67,8 @@ export function LeftRail({ className }: { className?: string }) {
 function NavIcon({ name, active }: { name: string; active: boolean }) {
   const cls = active ? "text-signal-500" : "text-text-lo";
   const common = {
-    width: 16,
-    height: 16,
+    width: 25,
+    height: 25,
     viewBox: "0 0 16 16",
     fill: "none",
     "aria-hidden": true,

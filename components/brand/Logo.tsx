@@ -8,8 +8,8 @@ export function Logo({ className }: { className?: string }) {
     >
       {/* The Convergence Mark */}
       <svg
-        width="20"
-        height="20"
+        width="24"
+        height="24"
         viewBox="0 0 160 80"
         fill="none"
         aria-hidden
@@ -31,7 +31,7 @@ export function Logo({ className }: { className?: string }) {
       </svg>
 
       {/* The Wordmark */}
-      <span className="font-display text-lg tracking-[-0.03em] text-text-hi font-semibold">
+      <span className="font-display text-xl tracking-[-0.03em] text-text-hi font-semibold">
         Fonidara
       </span>
     </span>
