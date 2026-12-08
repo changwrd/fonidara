@@ -3,7 +3,7 @@
 **The risk management layer for on-chain traders.**
 We read your cross-venue exposure, price the exact hedge for the next macro event, and execute it atomically on Solana.
 
-[Live site](https://fonidara.tech) · [Documentation](https://fonidara.tech/docs) · [For judges](https://github.com/changwrd/fonidara/blob/main/JUDGES.md) · [Video Demo](https://youtube.com/watch?v=yhhwVv6RAfU-OKUH)
+[Live site](https://fonidara.tech) · [Documentation](https://fonidara.tech/docs) · [For judges](https://github.com/changwrd/fonidara/blob/main/JUDGES.md) · [Video Demo](https://youtu.be/91SyU2gwUCU)
 
 [![CI](https://github.com/changwrd/fonidara/actions/workflows/ci.yml/badge.svg)](https://github.com/changwrd/fonidara/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
@@ -70,3 +70,5 @@ Fonidara is non-custodial. It never holds user funds. Every transaction is built
 
 ## License
 MIT (see [LICENSE](LICENSE)). Third-party code is used under its own licenses.
+
+[![Watch the demo](https://img.youtube.com/vi/91SyU2gwUCU/maxresdefault.jpg)](https://youtu.be/91SyU2gwUCU)
